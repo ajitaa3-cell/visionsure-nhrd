@@ -213,8 +213,7 @@ export default function GameApp({ initialGame, kiosk, source }: { initialGame: G
           <label>Full name<input type="text" required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <label>Company<input type="text" required autoComplete="organization" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></label>
           <label>Role<input type="text" autoComplete="organization-title" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} /></label>
-          <label>Work email<input type="email" required autoComplete="email" inputMode="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            <span className="clue">Prizes are sent to this address.</span></label>
+          <label>Work email<input type="email" required autoComplete="email" inputMode="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
           <label>Mobile<input type="tel" autoComplete="tel" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></label>
           <label>How many employees in your organisation?
             <select required value={form.teamSize} onChange={(e) => setForm({ ...form, teamSize: e.target.value })}>
