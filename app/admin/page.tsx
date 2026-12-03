@@ -103,7 +103,7 @@ export default function AdminPage() {
   if (!authed) {
     return (
       <main className="wrap">
-        <div className="brandbar"><Wordmark /><span className="tag">Admin</span></div>
+        <div className="brandbar"><Wordmark size={26} /><span className="tag">Admin</span></div>
         <form className="card" onSubmit={login}>
           <h1 style={{ fontSize: 26 }}>Booth admin</h1>
           {msg && !msg.ok && <div className="error">{msg.text}</div>}
@@ -118,7 +118,7 @@ export default function AdminPage() {
   return (
     <main className="admin stack">
       <div className="row between" style={{ flexWrap: "wrap", gap: 12 }}>
-        <div className="row"><Wordmark /><span className="tag">NHRD booth admin</span></div>
+        <div className="row"><Wordmark size={26} /><span className="tag">NHRD booth admin</span></div>
         <div className="row">
           <select value={day} onChange={(e) => setDay(e.target.value)} style={{ width: "auto", minHeight: 40 }} aria-label="Event day">
             <option value="day1">Day 1 (4 Dec)</option>

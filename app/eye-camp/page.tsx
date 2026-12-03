@@ -15,7 +15,7 @@ export default function EyeCampPage() {
 
   return (
     <main className="wrap">
-      <div className="brandbar"><Wordmark /><span className="tag">NHRD 2026</span></div>
+      <div className="brandbar"><Wordmark size={26} /><span className="tag">NHRD 2026</span></div>
       <div className="card">
         <h1 style={{ fontSize: 28 }}>A free eye camp for your office</h1>
         <p className="muted" style={{ margin: 0 }}>

@@ -15,7 +15,7 @@ export function layout(title: string, bodyHtml: string): string {
   return `<!doctype html><html><body style="margin:0;background:#F4F7F8;font-family:Inter,Arial,sans-serif;color:${BRAND_NAVY}">
 <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;padding:32px">
-<tr><td style="font-size:20px;font-weight:700;color:${BRAND_NAVY}">VisionSure</td></tr>
+<tr><td><img src="${siteUrl()}/visionsure-logo.png" alt="VisionSure" width="196" height="30" style="display:block;border:0;height:30px;width:auto"></td></tr>
 <tr><td style="padding-top:20px;font-size:22px;font-weight:700">${esc(title)}</td></tr>
 <tr><td style="padding-top:12px;font-size:15px;line-height:1.55">${bodyHtml}</td></tr>
 <tr><td style="padding-top:28px;font-size:12px;color:#4A5A6A">You're receiving this because you played VisionSure's game at NHRD 2026 and agreed to be contacted.</td></tr>

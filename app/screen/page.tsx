@@ -132,7 +132,7 @@ export default function ScreenPage() {
         {/* Side panel */}
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Wordmark size={40} />
+            <Wordmark size={44} />
             <span style={{ fontSize: 22, fontWeight: 700, letterSpacing: "0.12em", color: "#0B6E6E" }}>THE INVISIBLE WORD SEARCH</span>
           </div>
           <h1 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 42, lineHeight: 1.1, margin: 0 }}>{data.hookLine}</h1>

@@ -175,7 +175,7 @@ export default function GameApp({ initialGame, kiosk, source }: { initialGame: G
   return (
     <main className="wrap" ref={topRef}>
       <div className="brandbar">
-        <Wordmark />
+        <Wordmark size={26} />
         <span className="tag">NHRD 2026</span>
       </div>
 
