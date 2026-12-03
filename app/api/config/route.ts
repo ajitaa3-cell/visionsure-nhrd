@@ -16,6 +16,7 @@ export async function GET() {
       teamSizes: s.teamSizes,
       wall: { count: s.wallKeywords[day].length, labels: s.wallKeywords[day].map((_, i) => s.wallLabels[i] || `Panel ${i + 1}`) },
       grid: { count: s.gridWords[day].length, clues: s.gridClues[day] },
+      maze: { count: s.mazeWords.length, blanks: s.mazeBlanks.map((b, i) => ({ text: b, letters: (s.mazeWords[i] || "").replace(/[^A-Za-z]/g, "").length })) },
     };
   });
 }

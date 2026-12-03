@@ -24,6 +24,10 @@ export async function PUT(req: Request) {
       if (k in next) (clean as any)[k] = (next as any)[k];
     }
     const merged = { ...(await getSettings()), ...clean } as Settings;
+    if (merged.mazeWords.length !== merged.mazeBlanks.length)
+      throw new GameError("Word Maze: words and sentences must have the same count.");
+    if (merged.mazeBlanks.some((b) => !b.includes("___")))
+      throw new GameError("Word Maze: every sentence needs ___ where the word goes.");
     for (const d of ["day1", "day2"] as const) {
       if (merged.gridWords[d].length !== merged.gridClues[d].length)
         throw new GameError(`${d}: grid words and clues must have the same count.`);

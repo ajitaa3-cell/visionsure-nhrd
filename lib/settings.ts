@@ -1,7 +1,7 @@
 import "server-only";
 import { query } from "./db";
 
-export type GameId = "wall" | "grid";
+export type GameId = "wall" | "grid" | "maze";
 export type DayId = "day1" | "day2";
 
 export interface Settings {
@@ -15,6 +15,10 @@ export interface Settings {
   gridWords: Record<DayId, string[]>;
   /** One clue per grid word, same order. Shown to guests instead of the words. */
   gridClues: Record<DayId, string[]>;
+  /** Word Maze (printed panel): the 8 words hidden in the maze. Same both days, because the maze is printed. SECRET. */
+  mazeWords: string[];
+  /** One fill-in-the-blank sentence per maze word, same order. Use ___ where the word goes. Shown to guests. */
+  mazeBlanks: string[];
   /** One short label per wall panel, shown next to each keyword box. */
   wallLabels: string[];
   /** Problem words, visible to the naked eye, that vanish through the lens. */
@@ -66,6 +70,17 @@ export const DEFAULT_SETTINGS: Settings = {
     ],
   },
   wallLabels: ["Panel 1", "Panel 2", "Panel 3", "Panel 4"],
+  mazeWords: ["SPECTACLES", "CASHLESS", "EYEWEAR", "CHECKUP", "LENSES", "FAMILY", "COVER", "CLAIM"],
+  mazeBlanks: [
+    "Hospital cover rarely pays for ___. VisionSure does.",
+    "No bills at the counter: VisionSure is ___ at partner stores and clinics.",
+    "Frames, lenses and sunglasses all count as ___.",
+    "Book a free eye ___ at home or in a store.",
+    "Glasses need the right ___, and they're covered too.",
+    "Vision benefits that can include your ___, not just you.",
+    "One plan to ___ eye tests, glasses and eye surgery benefits.",
+    "Use your benefit with one easy ___ in the Lenskart app.",
+  ],
   problemWords: ["BLUR", "STRAIN", "COST", "HASSLE", "WAITING", "HEADACHE"],
   bonusWord: { day1: "VISIONSURE", day2: "CLEARVIEW" },
   roundSeconds: 90,

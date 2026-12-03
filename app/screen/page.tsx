@@ -38,12 +38,14 @@ export default function ScreenPage() {
   const [key, setKey] = useState<string | null>(null);
   const [data, setData] = useState<ScreenData | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [boards, setBoards] = useState<{ wall: Board[]; grid: Board[] }>({ wall: [], grid: [] });
+  const [boards, setBoards] = useState<{ wall: Board[]; grid: Board[]; maze?: Board[] }>({ wall: [], grid: [] });
   const [endsAt, setEndsAt] = useState(0);
   const [now, setNow] = useState(Date.now());
   const scale = useFitScale(W, H);
 
-  useEffect(() => setKey(new URLSearchParams(window.location.search).get("key")), []);
+  useEffect(() => {
+    setKey(new URLSearchParams(window.location.search).get("key"));
+  }, []);
 
   const load = useCallback(async () => {
     if (!key) return;

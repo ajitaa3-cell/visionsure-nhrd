@@ -9,7 +9,7 @@ interface Board { name: string; company: string; seconds: number }
 
 /** Full-screen leaderboard for a second booth TV (or the wall-game TV). */
 export default function LeaderboardPage() {
-  const [boards, setBoards] = useState<{ wall: Board[]; grid: Board[] }>({ wall: [], grid: [] });
+  const [boards, setBoards] = useState<{ wall: Board[]; grid: Board[]; maze: Board[] }>({ wall: [], grid: [], maze: [] });
   const [origin, setOrigin] = useState("");
   const scale = useFitScale(1920, 1080);
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function LeaderboardPage() {
     <div style={{ flex: 1, background: "#fff", borderRadius: 24, padding: 36, display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: 40, fontWeight: 700 }}>{title}</div>
       {rows.slice(0, 10).map((b, i) => (
-        <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 16, fontSize: 30, borderBottom: "2px solid #E3EBED", paddingBottom: 10 }}>
+        <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 16, fontSize: 26, borderBottom: "2px solid #E3EBED", paddingBottom: 10 }}>
           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><b style={{ color: i < 3 ? "#E8772E" : "#13263A" }}>{i + 1}.</b> {b.name} · {b.company}</span>
           <b style={{ fontVariantNumeric: "tabular-nums" }}>{b.seconds.toFixed(1)}s</b>
         </div>
@@ -46,6 +46,7 @@ export default function LeaderboardPage() {
         <div style={{ display: "flex", gap: 36, flex: 1 }}>
           {col("Find Your Blind Spots · wall", boards.wall)}
           {col("Invisible Word Search · screen", boards.grid)}
+          {col("The Word Maze · panel", boards.maze || [])}
         </div>
       </div>
     </div>

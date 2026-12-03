@@ -144,13 +144,13 @@ export default function AdminPage() {
             <div className="kpi">Eye camp requests<b>{st.eye_camp}</b></div>
             <div className="kpi">Premium prizes<b>{st.premium} / {overview.caps.premiumPerDay}</b></div>
             <div className="kpi">Vouchers left<b>{st.vouchersFree} / {st.vouchersTotal}</b></div>
-            <div className="kpi">Wall · Screen<b>{st.wall} · {st.grid}</b></div>
+            <div className="kpi">Wall · Screen · Maze<b>{st.wall} · {st.grid} · {st.maze}</b></div>
             <div className="kpi">Unique leads (all days)<b>{st.unique_leads_all_days}</b></div>
           </div>
           <div className="grid2">
-            {(["wall", "grid"] as const).map((g) => (
+            {(["wall", "grid", "maze"] as const).map((g) => (
               <div className="card" key={g}>
-                <h2 style={{ fontSize: 20 }}>{g === "wall" ? "Wall game" : "Screen game"}: fastest today</h2>
+                <h2 style={{ fontSize: 20 }}>{g === "wall" ? "Wall game" : g === "maze" ? "Word Maze" : "Screen game"}: fastest today</h2>
                 <table><tbody>
                   {overview.leaderboard[g].map((b: any, i: number) => (
                     <tr key={i}><td>{i + 1}</td><td>{b.name}</td><td>{b.company}</td><td className="num">{b.seconds.toFixed(1)}s</td></tr>
@@ -177,8 +177,10 @@ export default function AdminPage() {
         <>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <label className="check" style={{ alignItems: "center" }}><input type="checkbox" checked={hotOnly} onChange={(e) => setHotOnly(e.target.checked)} />Hot leads only</label>
-            <a className="btn secondary" style={{ minHeight: 40 }} href={`/api/admin/export?day=${day}${hotOnly ? "&hot=1" : ""}`}>Download CSV ({day})</a>
-            <a className="btn secondary" style={{ minHeight: 40 }} href="/api/admin/export">Download CSV (all days)</a>
+            <a className="btn" style={{ minHeight: 40 }} href={`/api/admin/export-xlsx?day=${day}${hotOnly ? "&hot=1" : ""}`}>Download Excel ({day})</a>
+            <a className="btn" style={{ minHeight: 40 }} href="/api/admin/export-xlsx">Download Excel (all days)</a>
+            <a className="btn secondary" style={{ minHeight: 40 }} href={`/api/admin/export-xlsx?game=maze`}>Word Maze only (Excel)</a>
+            <a className="btn secondary" style={{ minHeight: 40 }} href={`/api/admin/export?day=${day}${hotOnly ? "&hot=1" : ""}`}>CSV</a>
           </div>
           <div className="tablebox">
             <table>
@@ -235,6 +237,13 @@ export default function AdminPage() {
               </div>
             ))}
             <div className="card">
+              <h2 style={{ fontSize: 20 }}>Word Maze (printed panel, both days)</h2>
+              <label>One per line: WORD | sentence with ___ where the word goes
+                <textarea style={{ minHeight: 200 }} value={settings.maze} onChange={(e) => setSettings({ ...settings, maze: e.target.value })} />
+              </label>
+              <span className="small muted">The words must match the maze printed on the panel.</span>
+            </div>
+            <div className="card">
               <h2 style={{ fontSize: 20 }}>Screen grid</h2>
               <label>Problem words (vanish through the lens), comma-separated<input type="text" value={settings.problemWords} onChange={(e) => setSettings({ ...settings, problemWords: e.target.value })} /></label>
               <div className="row">
@@ -281,6 +290,7 @@ function toForm(s: any) {
     wall_day1: s.wallKeywords.day1.join("\n"), wall_day2: s.wallKeywords.day2.join("\n"),
     bonus_day1: s.bonusWord.day1, bonus_day2: s.bonusWord.day2,
     grid_day1: grid("day1"), grid_day2: grid("day2"),
+    maze: s.mazeWords.map((w: string, i: number) => `${w} | ${s.mazeBlanks[i] ?? ""}`).join("\n"),
     problemWords: s.problemWords.join(", "), roundSeconds: String(s.roundSeconds), bonusEveryRounds: String(s.bonusEveryRounds),
     hookLine: s.hookLine, hidden: s.colors.hidden, decoys: s.colors.decoys.join(", "), noise: s.colors.noise.join(", "),
     background: s.colors.background, consentText: s.consentText, privacyUrl: s.privacyUrl,
@@ -293,7 +303,7 @@ function fromForm(f: any) {
     const rows = lines(txt).map((l) => l.split("|"));
     return { words: rows.map((r) => r[0].trim().toUpperCase()), clues: rows.map((r) => (r[1] || "").trim()) };
   };
-  const g1 = grid(f.grid_day1), g2 = grid(f.grid_day2);
+  const g1 = grid(f.grid_day1), g2 = grid(f.grid_day2), mz = grid(f.maze);
   const n = Math.max(1, Number(f.oddsN) || 20);
   return {
     activeDay: f.activeDay,
@@ -304,6 +314,7 @@ function fromForm(f: any) {
     bonusWord: { day1: f.bonus_day1.trim().toUpperCase(), day2: f.bonus_day2.trim().toUpperCase() },
     gridWords: { day1: g1.words, day2: g2.words },
     gridClues: { day1: g1.clues, day2: g2.clues },
+    mazeWords: mz.words, mazeBlanks: mz.clues,
     problemWords: list(f.problemWords).map((w) => w.toUpperCase()),
     roundSeconds: Math.max(20, Number(f.roundSeconds) || 90),
     bonusEveryRounds: Math.max(0, Number(f.bonusEveryRounds) || 0),

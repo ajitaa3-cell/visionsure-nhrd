@@ -18,6 +18,7 @@ export async function stats(day: string) {
       count(*) FILTER (WHERE event_day = $1 AND lucky IS NOT NULL)::int AS premium,
       count(*) FILTER (WHERE event_day = $1 AND game = 'wall')::int AS wall,
       count(*) FILTER (WHERE event_day = $1 AND game = 'grid')::int AS grid,
+      count(*) FILTER (WHERE event_day = $1 AND game = 'maze')::int AS maze,
       count(DISTINCT lower(email))::int AS unique_leads_all_days
      FROM players`,
     [day]
@@ -29,7 +30,7 @@ export async function stats(day: string) {
 export const PLAYER_COLUMNS = [
   "created_at", "event_day", "game", "source", "name", "company", "role", "email", "phone", "team_size",
   "correct_count", "total_count", "duration_ms", "bonus_found", "prize", "lucky", "voucher_code",
-  "eye_camp", "hot_lead", "grand_winner",
+  "eye_camp", "hot_lead", "grand_winner", "finished_at", "answers",
 ] as const;
 
 export async function listPlayers(filter: { day?: string; hot?: boolean; limit?: number }) {

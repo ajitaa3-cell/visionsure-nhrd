@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Wordmark from "@/components/Wordmark";
 
-type Game = "wall" | "grid";
+type Game = "wall" | "grid" | "maze";
 interface Config {
   day: string;
   hookLine: string;
@@ -12,6 +12,7 @@ interface Config {
   teamSizes: string[];
   wall: { count: number; labels: string[] };
   grid: { count: number; clues: string[] };
+  maze: { count: number; blanks: { text: string; letters: number }[] };
 }
 interface Result {
   correct: string[];
@@ -35,6 +36,11 @@ const GAME_INFO: Record<Game, { title: string; where: string; pitch: string }> =
     title: "The Invisible Word Search",
     where: "The big screen",
     pitch: "Benefits are hiding in the grid. Your eyes can't find them. The red lens can.",
+  },
+  maze: {
+    title: "The Word Maze",
+    where: "The maze panel",
+    pitch: "8 vision benefits are hiding in the maze. Find them to fill in the blanks.",
   },
 };
 
@@ -88,7 +94,9 @@ export default function GameApp({ initialGame, kiosk, source }: { initialGame: G
     return () => clearInterval(t);
   }, [step]);
 
-  useEffect(() => topRef.current?.scrollIntoView({ behavior: "smooth" }), [step]);
+  useEffect(() => {
+    topRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [step]);
 
   const reset = useCallback(() => {
     setStep(initialGame ? "register" : "choose");
@@ -186,7 +194,7 @@ export default function GameApp({ initialGame, kiosk, source }: { initialGame: G
           <h1 style={{ fontSize: 32 }}>Can you find what's hiding?</h1>
           <p className="muted">Pick a game. Each takes about 2 minutes. Grab a red lens from the booth first.</p>
           <div className="choice">
-            {(["wall", "grid"] as Game[]).map((g) => (
+            {(["wall", "grid", "maze"] as Game[]).map((g) => (
               <a key={g} href={`?game=${g}${kiosk ? "&kiosk=1" : ""}`} onClick={(e) => { e.preventDefault(); setGame(g); setStep("register"); }}>
                 <span className="tag">{GAME_INFO[g].where}</span>
                 <strong>{GAME_INFO[g].title}</strong>
@@ -232,9 +240,31 @@ export default function GameApp({ initialGame, kiosk, source }: { initialGame: G
           <p className="muted" style={{ margin: 0 }}>
             {game === "wall"
               ? "Look at each panel through your red lens. Type the keyword you see on each one."
+              : game === "maze"
+              ? "Each sentence is missing one word. All 8 are hidden in the maze on the panel, running across, down and diagonally."
               : "Look at the screen through your red lens. Use the clues to find each hidden word, and type it here. The grid reshuffles every round, but the words stay the same."}
           </p>
-          {answers.map((a, i) => (
+          {game === "maze" && answers.map((a, i) => {
+            const b = config.maze.blanks[i];
+            const [before, after] = (b?.text || "___").split("___");
+            return (
+              <div className="blank" key={i}>
+                <span className="num">{i + 1}</span>
+                <label className="blank-text">
+                  <span>
+                    {before}
+                    <input type="text" className="blank-input" autoCapitalize="characters" autoComplete="off" spellCheck={false}
+                      aria-label={`Blank ${i + 1}: ${b?.letters ?? ""} letters`} placeholder={"_".repeat(b?.letters || 5)}
+                      maxLength={(b?.letters || 12) + 4} size={Math.max(6, (b?.letters || 6) + 1)}
+                      value={a} onChange={(e) => setAnswers(answers.map((x, j) => (j === i ? e.target.value : x)))} />
+                    {after}
+                  </span>
+                  <span className="clue">{b?.letters} letters</span>
+                </label>
+              </div>
+            );
+          })}
+          {game !== "maze" && answers.map((a, i) => (
             <div className="answer" key={i}>
               <span className="num">{i + 1}</span>
               <label style={{ gap: 4 }}>
@@ -244,14 +274,14 @@ export default function GameApp({ initialGame, kiosk, source }: { initialGame: G
               </label>
             </div>
           ))}
-          {!showBonus ? (
+          {game !== "maze" && (!showBonus ? (
             <button type="button" className="btn secondary" onClick={() => setShowBonus(true)}>Found a secret word?</button>
           ) : (
             <label>Secret word
               <input type="text" autoCapitalize="characters" autoComplete="off" value={bonus} onChange={(e) => setBonus(e.target.value)} />
               <span className="clue">{game === "wall" ? "It's hiding somewhere unexpected at the booth." : "It only appears in some rounds, running diagonally."}</span>
             </label>
-          )}
+          ))}
           <button className="btn block orange" disabled={busy}>{busy ? "Checking…" : "Submit my answers"}</button>
         </form>
       )}
@@ -314,8 +344,8 @@ export default function GameApp({ initialGame, kiosk, source }: { initialGame: G
             {kiosk ? (
               <button className="btn secondary" style={{ flex: 1 }} onClick={reset}>Next player</button>
             ) : (
-              <a className="btn secondary" style={{ flex: 1 }} href={`/play?game=${game === "wall" ? "grid" : "wall"}`}>
-                Play the other game
+              <a className="btn secondary" style={{ flex: 1 }} href="/play">
+                Play another game
               </a>
             )}
           </div>

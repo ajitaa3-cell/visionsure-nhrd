@@ -14,7 +14,7 @@ export async function GET(req: Request) {
       day,
       stats: await stats(day),
       caps: s.caps,
-      leaderboard: { wall: await leaderboard("wall", day as any, 10), grid: await leaderboard("grid", day as any, 10) },
+      leaderboard: { wall: await leaderboard("wall", day as any, 10), grid: await leaderboard("grid", day as any, 10), maze: await leaderboard("maze", day as any, 10) },
     };
   });
 }

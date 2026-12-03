@@ -4,8 +4,14 @@ import { query } from "./db";
 import { getSettings, resolveDay, normalize, type GameId, type Settings, type DayId } from "./settings";
 import { sendEmail, layout, button, esc, siteUrl } from "./email";
 
+export const GAME_NAMES: Record<GameId, string> = {
+  wall: "Find Your Blind Spots",
+  grid: "The Invisible Word Search",
+  maze: "The Word Maze",
+};
+
 export function answersFor(s: Settings, game: GameId, day: DayId): string[] {
-  return game === "wall" ? s.wallKeywords[day] : s.gridWords[day];
+  return game === "wall" ? s.wallKeywords[day] : game === "maze" ? s.mazeWords : s.gridWords[day];
 }
 
 export interface StartInput {
@@ -31,7 +37,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export async function startGame(input: StartInput) {
   const s = await getSettings();
   const day = resolveDay(s);
-  if (input.game !== "wall" && input.game !== "grid") throw new GameError("Unknown game.");
+  if (input.game !== "wall" && input.game !== "grid" && input.game !== "maze") throw new GameError("Unknown game.");
   const name = (input.name || "").trim().slice(0, 120);
   const company = (input.company || "").trim().slice(0, 160);
   const email = (input.email || "").trim().toLowerCase().slice(0, 200);
@@ -46,9 +52,7 @@ export async function startGame(input: StartInput) {
   );
   if (done.length) {
     throw new GameError(
-      input.game === "wall"
-        ? "You've already played the wall game today. Try the Invisible Word Search on the screen!"
-        : "You've already played the word search today. Try Find Your Blind Spots on the wall!",
+      `You've already played ${GAME_NAMES[input.game]} today. Try one of the other games at the booth!`,
       409
     );
   }
@@ -148,7 +152,7 @@ function fmt(ms: number): string {
 
 async function sendResultEmail(p: any, r: FinishResult) {
   const first = esc(String(p.name).split(" ")[0]);
-  const gameName = p.game === "wall" ? "Find Your Blind Spots" : "The Invisible Word Search";
+  const gameName = GAME_NAMES[p.game as GameId] ?? "VisionSure game";
   let prizeLine =
     r.prize === "handkerchief"
       ? "You found them all. Pick up your VisionSure handkerchief from the prize bin at the booth."
