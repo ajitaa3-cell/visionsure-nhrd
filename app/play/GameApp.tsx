@@ -308,33 +308,6 @@ export default function GameApp({ initialGame, kiosk, source }: { initialGame: G
             </div>
           )}
 
-          <div className="prize">
-            {result.prize === "handkerchief" ? (
-              <>
-                <strong>Collect your VisionSure handkerchief</strong>
-                <span className="small">Take one from the "Found them all" bin at the booth. It cleans your glasses too.</span>
-              </>
-            ) : (
-              <>
-                <strong>Keep your red lens as a souvenir</strong>
-                <span className="small">Find them all in the other game to win a VisionSure handkerchief.</span>
-              </>
-            )}
-            <span className="small muted">You're also in today's grand prize draw: a free eye camp for your office.</span>
-          </div>
-
-          <div className="card">
-            <h2 style={{ fontSize: 22 }}>Your employees have blind spots too.</h2>
-            <p className="muted" style={{ margin: 0 }}>Screens strain eyes at every age. VisionSure covers eye check-ups and eyewear for your whole team.</p>
-            {eyeCamp === "done" ? (
-              <div className="success">Done. Our team will call you within 24 hours to plan your free eye camp.</div>
-            ) : (
-              <button className="btn block" onClick={bookEyeCamp} disabled={eyeCamp === "sending"}>
-                {eyeCamp === "sending" ? "Sending…" : "Book a free eye camp for my office"}
-              </button>
-            )}
-          </div>
-
           <div className="row" style={{ flexWrap: "wrap" }}>
             <a className="btn secondary" style={{ flex: 1 }} target="_blank" rel="noreferrer"
               href={`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(shareText + " " + site + "/play")}`}>
